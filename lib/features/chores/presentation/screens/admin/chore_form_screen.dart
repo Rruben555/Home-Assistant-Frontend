@@ -25,9 +25,21 @@ class ChoreFormScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppScaffold(
-        body: AsyncBuilder<Chore?>(
-          loader: () async => choreId == null ? null : chores.loadChore(choreId!),
-          builder: (context, chore) => _ChoreForm(chore: chore, chores: chores, members: members),
+        // Dipantau agar form langsung tertutup bila hak admin dicabut saat form terbuka.
+        body: ListenableBuilder(
+          listenable: members,
+          builder: (context, _) => !members.isAdmin
+              ? EmptyState(
+                  icon: Icons.lock_outline,
+                  title: 'Akses admin dicabut',
+                  message: 'Kamu bukan admin lagi, jadi tidak dapat membuat atau mengubah chore.',
+                  actionLabel: 'Kembali',
+                  onAction: () => Navigator.maybePop(context),
+                )
+              : AsyncBuilder<Chore?>(
+                  loader: () async => choreId == null ? null : chores.loadChore(choreId!),
+                  builder: (context, chore) => _ChoreForm(chore: chore, chores: chores, members: members),
+                ),
         ),
       );
 }

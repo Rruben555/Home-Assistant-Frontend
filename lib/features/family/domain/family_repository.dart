@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/session/session.dart';
 import 'family.dart';
 
-/// Kontrak data keluarga. Implementasi sekarang in-memory; nanti Firebase.
+/// Kontrak data keluarga
 /// Keluarga yang sedang dipilih disimpan di [Session], bukan di sini.
 abstract interface class FamilyRepository implements Listenable {
   Family? byId(String? id);

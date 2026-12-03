@@ -16,17 +16,16 @@ import '../../domain/chore.dart';
 import '../controllers/chores_controller.dart';
 
 /// Detail chore. Admin: edit, hapus, tandai selesai. Anggota: tandai selesai hanya
-/// untuk chore yang ditugaskan ke akun emailnya.
+/// untuk chore yang ditugaskan ke akun emailnya. Hak admin dibaca langsung dari
+/// [MembersController], jadi tombol ikut berubah seketika saat peran dicabut / diberikan.
 class ChoreDetailView extends StatefulWidget {
   const ChoreDetailView({
     super.key,
     required this.choreId,
-    required this.isAdmin,
     required this.chores,
     required this.members,
   });
   final String choreId;
-  final bool isAdmin;
   final ChoresController chores;
   final MembersController members;
   @override
@@ -95,6 +94,7 @@ class _ChoreDetailViewState extends State<ChoreDetailView> {
       );
 
   Widget _build(Chore c) {
+    final isAdmin = widget.members.isAdmin;
     final member = widget.members.byId(c.assigneeId);
     final who = member?.name ?? Member.removedName;
     final at = c.scheduledAt;
@@ -105,7 +105,7 @@ class _ChoreDetailViewState extends State<ChoreDetailView> {
       children: [
         Row(children: [
           const Expanded(child: Text('Detail chore', style: AppText.h1)),
-          if (widget.isAdmin && !c.isCompleted)
+          if (isAdmin && !c.isCompleted)
             Material(
               color: Colors.white,
               borderRadius: AppRadius.mdR,
@@ -157,7 +157,7 @@ class _ChoreDetailViewState extends State<ChoreDetailView> {
         else if (!c.isCompleted)
           const Text('Hanya anggota yang ditugaskan yang dapat menandai chore ini selesai.',
               style: AppText.muted, textAlign: TextAlign.center),
-        if (widget.isAdmin) ...[
+        if (isAdmin) ...[
           const SizedBox(height: AppSpacing.sm),
           AppTextButton(label: 'Hapus chore', color: AppColors.error, onPressed: _busy ? null : () => _delete(c)),
         ],
@@ -171,7 +171,10 @@ class _ChoreDetailViewState extends State<ChoreDetailView> {
           loader: () => _repo.loadChore(widget.choreId),
           refreshOn: Listenable.merge([widget.chores, widget.members]),
           pullToRefresh: true,
-          builder: (context, chore) => _build(chore),
+          builder: (context, chore) => ListenableBuilder(
+            listenable: widget.members,
+            builder: (context, _) => _build(chore),
+          ),
         ),
       );
 }

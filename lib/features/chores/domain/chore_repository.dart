@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'chore.dart';
 
-/// Kontrak data chore. Implementasi sekarang in-memory; nanti Firebase.
+/// Kontrak data chore
 abstract interface class ChoreRepository implements Listenable {
   /// Chore belum selesai pada keluarga yang sedang dipilih.
   int get pendingCount;

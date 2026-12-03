@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../../../cores/errors/app_exception.dart';
@@ -13,12 +14,15 @@ typedef _Doc = DocumentSnapshot<Map<String, dynamic>>;
 
 /// Anggota di Firestore: `families/{familyId}/members/{memberId}`.
 /// Disimpan di cache agar getter sinkron (byId, nameOf, ...) tetap jalan.
-/// Aturan: fungsi `load*` TIDAK memanggil notifyListeners (agar AsyncBuilder tidak loop);
-/// hanya perubahan data (create/update/delete/...) yang memanggilnya.
+/// Data didengarkan secara realtime (snapshots) untuk keluarga yang dipilih di Session, jadi
+/// perubahan dari perangkat lain (mis. hak admin dicabut) langsung masuk ke cache.
+/// Aturan: notifyListeners hanya dipanggil bila data benar-benar berubah (aman dari loop AsyncBuilder).
 class FirebaseMemberRepository extends ChangeNotifier implements MemberRepository {
   FirebaseMemberRepository({required Session session, FirebaseFirestore? db})
       : _session = session,
-        _db = db ?? FirebaseFirestore.instance;
+        _db = db ?? FirebaseFirestore.instance {
+    _session.addListener(_onSessionChanged);
+  }
 
   final Session _session;
   final FirebaseFirestore _db;
@@ -57,8 +61,73 @@ class FirebaseMemberRepository extends ChangeNotifier implements MemberRepositor
     }
   }
 
-  /// Kosongkan cache (saat keluar). Tanpa notify.
-  void clear() => _items.clear();
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
+  String? _listeningFamilyId;
+
+  /// Ikuti keluarga yang dipilih pada Session: mulai, ganti, atau hentikan pendengar.
+  void _onSessionChanged() {
+    final fid = _session.familyId;
+    if (fid == null) {
+      _stopListening();
+    } else {
+      _listen(fid);
+    }
+  }
+
+  /// Dengarkan anggota keluarga [fid] secara realtime (sekali per keluarga).
+  void _listen(String fid) {
+    if (_listeningFamilyId == fid) return;
+    _sub?.cancel();
+    _listeningFamilyId = fid;
+    _sub = _col(fid).orderBy('createdAt').snapshots().listen(
+      (snap) {
+        final fresh = [for (final d in snap.docs) _fromDoc(fid, d)];
+        if (_applyMembers(fid, fresh)) notifyListeners();
+      },
+      onError: (Object e) => _stopListening(), // dicoba lagi saat loadMembers / pilih keluarga
+    );
+  }
+
+  void _stopListening() {
+    _sub?.cancel();
+    _sub = null;
+    _listeningFamilyId = null;
+  }
+
+  /// Ganti anggota keluarga [fid] di cache. Mengembalikan true bila isinya berbeda.
+  bool _applyMembers(String fid, List<Member> fresh) {
+    final old = [for (final m in _items) if (m.familyId == fid) m];
+    if (_sameMembers(old, fresh)) return false;
+    _items
+      ..removeWhere((m) => m.familyId == fid)
+      ..addAll(fresh);
+    return true;
+  }
+
+  static bool _sameMembers(List<Member> a, List<Member> b) {
+    if (a.length != b.length) return false;
+    final byId = {for (final m in a) m.id: m};
+    for (final m in b) {
+      final o = byId[m.id];
+      if (o == null || o.name != m.name || o.email != m.email || o.role != m.role || o.userId != m.userId) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Kosongkan cache dan hentikan pendengar (saat keluar). Tanpa notify.
+  void clear() {
+    _stopListening();
+    _items.clear();
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_onSessionChanged);
+    _sub?.cancel();
+    super.dispose();
+  }
 
   @override
   List<Member> get snapshot => List<Member>.unmodifiable(_scoped);
@@ -96,10 +165,10 @@ class FirebaseMemberRepository extends ChangeNotifier implements MemberRepositor
   Future<List<Member>> loadMembers() async {
     final fid = _familyId;
     if (fid == null) return <Member>[];
+    _listen(fid); // pastikan pendengar realtime hidup (mis. setelah error sebelumnya)
     final snap = await firebaseCall(() => _col(fid).orderBy('createdAt').get());
-    _items
-      ..removeWhere((m) => m.familyId == fid)
-      ..addAll(snap.docs.map((d) => _fromDoc(fid, d)));
+    // Notify hanya bila ada perubahan, supaya peran yang berubah langsung terbaca layar lain.
+    if (_applyMembers(fid, [for (final d in snap.docs) _fromDoc(fid, d)])) notifyListeners();
     return _scoped;
   }
 
@@ -268,13 +337,4 @@ class FirebaseMemberRepository extends ChangeNotifier implements MemberRepositor
     }
     notifyListeners();
   }
-
-  // Di Firebase, buat/gabung keluarga dilakukan FirebaseFamilyRepository (batch write).
-  @override
-  Member joinAsMember({required String familyId, required SessionUser user}) =>
-      throw UnsupportedError('Gunakan FamilyRepository.join.');
-
-  @override
-  Member addForUser({required String familyId, required SessionUser user, Role role = Role.admin}) =>
-      throw UnsupportedError('Gunakan FamilyRepository.create.');
 }

@@ -1,6 +1,4 @@
 import 'package:flutter/foundation.dart';
-import '../../../shared/role/role.dart';
-import '../../../shared/session/session.dart';
 import 'member.dart';
 import 'member_lookup.dart';
 
@@ -8,7 +6,7 @@ import 'member_lookup.dart';
 /// agar members tidak mengimpor chores.
 typedef PendingChoreCount = int Function(String memberId);
 
-/// Kontrak data anggota. Implementasi sekarang in-memory; nanti Firebase.
+/// Kontrak data anggota
 abstract interface class MemberRepository implements Listenable, MemberLookup {
   /// Anggota milik keluarga yang sedang dipilih.
   List<Member> get snapshot;
@@ -28,11 +26,4 @@ abstract interface class MemberRepository implements Listenable, MemberLookup {
 
   /// Samakan nama anggota di semua keluarga setelah pengguna mengubah namanya di profil.
   void syncUserName(String userId, String name);
-
-  /// Dipakai saat pengguna bergabung lewat kode (tanpa latensi). Bila email pengguna sudah
-  /// tercatat sebagai anggota yang belum punya akun, data itu dihubungkan ke akun ini.
-  Member joinAsMember({required String familyId, required SessionUser user});
-
-  /// Dipakai saat pengguna membuat keluarga (tanpa latensi).
-  Member addForUser({required String familyId, required SessionUser user, Role role = Role.admin});
 }

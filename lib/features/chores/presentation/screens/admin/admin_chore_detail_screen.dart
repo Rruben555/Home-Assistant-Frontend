@@ -12,5 +12,5 @@ class AdminChoreDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      ChoreDetailView(choreId: choreId, isAdmin: true, chores: chores, members: members);
+      ChoreDetailView(choreId: choreId, chores: chores, members: members);
 }

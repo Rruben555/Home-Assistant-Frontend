@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../../cores/ui/app_scaffold.dart';
+import '../../cores/ui/app_snackbar.dart';
 import '../../features/chatbot/chatbot.dart';
 import '../../features/chores/chores.dart';
 import '../../features/members/members.dart';
 import '../../features/profile/profile.dart';
+import '../../shared/role/role.dart';
 import '../di/injection.dart';
 
 /// Kerangka tab Beranda / Riwayat / Chatbot / Anggota / Profil.
@@ -18,6 +20,31 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  Role? _lastRole;
+
+  AppDependencies get _d => widget.dependencies;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastRole = _d.session.role;
+    _d.members.addListener(_onMembersChanged);
+  }
+
+  @override
+  void dispose() {
+    _d.members.removeListener(_onMembersChanged);
+    super.dispose();
+  }
+
+  /// Peran bisa berubah dari perangkat lain (realtime). Beri tahu pengguna, tab ikut menyesuaikan.
+  void _onMembersChanged() {
+    final before = _lastRole;
+    final now = _d.session.role;
+    _lastRole = now;
+    if (!mounted || before == null || now == null || before == now) return;
+    showAppSnack(context, now == Role.admin ? 'Kamu sekarang menjadi admin.' : 'Hak admin kamu telah dicabut.');
+  }
 
   NavigationDestination _dest(IconData icon, IconData active, String label) => NavigationDestination(
         icon: Icon(icon, color: AppColors.textMuted),

@@ -4,6 +4,4 @@ class AppConst {
   static const maxInstructionLength = 200;
   static const minPasswordLength = 8;
   static const retryLabel = 'Coba lagi';
-  static const demoEmail = 'ven@example.com';
-  static const demoPassword = 'ven12345';
 }

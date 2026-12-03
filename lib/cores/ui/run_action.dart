@@ -3,6 +3,7 @@ import '../constants/app_constants.dart';
 import '../errors/app_exception.dart';
 import '../errors/result.dart';
 import 'app_snackbar.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Helper submit: jalankan [action], lalu tangani hasilnya dengan cara yang sama di semua layar.
 ///
@@ -40,10 +41,17 @@ Future<bool> runAction<T>(
     }
     onSuccess?.call((result as Success<T>).value);
     return true;
-  } catch (e, st) {
+    } catch (e, st) {
     if (!catchUnexpected) rethrow;
-    debugPrint('$logLabel gagal: $e\n$st');
-    if (context.mounted) showAppSnack(context, 'Terjadi kesalahan: $e', isError: true);
+    if (kDebugMode) debugPrint('$logLabel gagal: $e\n$st');
+    if (context.mounted) {
+      showAppSnack(
+        context,
+        // Detail error mentah hanya tampil saat debug.
+        kDebugMode ? 'Terjadi kesalahan: $e' : 'Terjadi kesalahan tak terduga. Silakan coba lagi.',
+        isError: true,
+      );
+    }
     return false;
   } finally {
     if (context.mounted) onBusy?.call(false);

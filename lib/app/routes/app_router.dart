@@ -26,7 +26,7 @@ class AppRouter {
 
   /// Belum punya keluarga -> layar Belum ada keluarga; sudah punya -> daftar keluarga.
   Widget _familyEntry() =>
-      _d.family.hasFamilies ? FamilyListScreen(auth: _d.auth, family: _d.family) : FamilyChoiceScreen(family: _d.family);
+      _d.family.hasFamilies ? FamilyListScreen(auth: _d.auth, family: _d.family) : FamilyChoiceScreen(auth: _d.auth, family: _d.family);
 
   Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final name = settings.name ?? '';
@@ -51,7 +51,7 @@ class AppRouter {
       case AppRoutes.family:
         return _page(settings, _familyEntry());
       case AppRoutes.familyChoice:
-        return _page(settings, FamilyChoiceScreen(family: _d.family));
+        return _page(settings, FamilyChoiceScreen(auth: _d.auth, family: _d.family));
       case AppRoutes.main:
         return _page(settings, MainShell(dependencies: _d));
       case AppRoutes.editProfile:

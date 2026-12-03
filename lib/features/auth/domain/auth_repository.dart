@@ -1,6 +1,6 @@
 import 'app_user.dart';
 
-/// Kontrak autentikasi. Implementasi sekarang in-memory; nanti FirebaseAuthRepository.
+/// Kontrak autentikasi
 abstract interface class AuthRepository {
   AppUser? get currentUser;
 
