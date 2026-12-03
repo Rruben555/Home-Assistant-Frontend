@@ -63,7 +63,7 @@ class _SignInScreenState extends State<SignInScreen> {
         child: Form(
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
             const Center(child: AuthLogo()),
             const SizedBox(height: 32),
             const Text('Selamat Datang',

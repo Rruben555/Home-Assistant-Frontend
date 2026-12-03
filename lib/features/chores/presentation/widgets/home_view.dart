@@ -96,11 +96,7 @@ class _HomeViewState extends State<HomeView> {
         child: EmptyState(
           icon: Icons.checklist_rtl,
           title: 'Belum ada chore',
-          message: widget.isAdmin
-              ? 'Buat chore pertama untuk rumah tanggamu.'
-              : 'Admin belum membuat chore untuk keluarga ini.',
-          actionLabel: widget.isAdmin ? 'Buat chore' : null,
-          onAction: widget.isAdmin ? _openCreate : null,
+          message: widget.isAdmin ? null : 'Admin belum membuat chore untuk keluarga ini.',
         ),
       ));
     } else if (filtered.isEmpty) {
@@ -125,8 +121,14 @@ class _HomeViewState extends State<HomeView> {
         body.add(const SizedBox(height: AppSpacing.md));
         if (todays.isEmpty) {
           body.add(const Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.md),
-            child: Text('Tidak ada chore untuk hari ini.', style: AppText.muted),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xl * 2),
+            child: Center(
+              child: Text(
+                'Tidak ada chore untuk hari ini.',
+                style: AppText.muted,
+                textAlign: TextAlign.center,
+              ),
+            ),
           ));
         } else {
           body.addAll(_tiles(todays));
@@ -184,7 +186,7 @@ class _HomeViewState extends State<HomeView> {
         if (widget.isAdmin)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: PrimaryButton(label: '+ Buat chore', onPressed: _openCreate),
+            child: PrimaryButton(label: 'Buat chore', onPressed: _openCreate),
           ),
       ]);
 }

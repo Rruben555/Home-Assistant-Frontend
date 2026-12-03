@@ -44,6 +44,8 @@ class AppRouter {
     }
 
     switch (name) {
+      case AppRoutes.splash:
+        return _page(settings, const SplashScreen());
       case AppRoutes.signIn:
         return _page(settings, SignInScreen(auth: _d.auth));
       case AppRoutes.register:

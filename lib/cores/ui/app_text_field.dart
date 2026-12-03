@@ -73,6 +73,7 @@ class AppTextField extends StatelessWidget {
       );
 }
 
+/// Dropdown dengan menu selebar kolomnya (menu bawaan Flutter lebih lebar dari kolom).
 class AppDropdownField<T> extends StatelessWidget {
   const AppDropdownField({
     super.key,
@@ -91,22 +92,74 @@ class AppDropdownField<T> extends StatelessWidget {
   final ValueChanged<T?>? onChanged;
   final FormFieldValidator<T>? validator;
 
+  Widget? _childOf(T? v) {
+    for (final i in items) {
+      if (i.value == v) return i.child;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: AppText.label),
           const SizedBox(height: AppSpacing.sm),
-          DropdownButtonFormField<T>(
-            // ignore: deprecated_member_use
-            value: value,
-            items: items,
-            onChanged: onChanged,
+          FormField<T>(
+            key: ValueKey(value),
+            initialValue: value,
             validator: validator,
-            isExpanded: true,
-            borderRadius: AppRadius.mdR,
-            hint: hint == null ? null : Text(hint!, style: AppText.muted),
-            icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textMuted),
+            builder: (state) => LayoutBuilder(
+              builder: (context, c) {
+                final width = c.maxWidth;
+                return MenuAnchor(
+                  alignmentOffset: const Offset(0, 4),
+                  style: MenuStyle(
+                    backgroundColor: const WidgetStatePropertyAll(Colors.white),
+                    surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+                    fixedSize: WidgetStatePropertyAll(Size.fromWidth(width)),
+                    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 8)),
+                    shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+                      borderRadius: AppRadius.mdR,
+                      side: BorderSide(color: AppColors.border),
+                    )),
+                  ),
+                  menuChildren: [
+                    for (final item in items)
+                      MenuItemButton(
+                        style: MenuItemButton.styleFrom(
+                          minimumSize: Size(width, 48),
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        onPressed: onChanged == null
+                            ? null
+                            : () {
+                                state.didChange(item.value);
+                                onChanged!(item.value);
+                              },
+                        child: DefaultTextStyle.merge(style: AppText.body, child: item.child),
+                      ),
+                  ],
+                  builder: (context, controller, _) => InkWell(
+                    borderRadius: AppRadius.mdR,
+                    onTap: onChanged == null
+                        ? null
+                        : () => controller.isOpen ? controller.close() : controller.open(),
+                    child: InputDecorator(
+                      isEmpty: state.value == null,
+                      decoration: InputDecoration(
+                        errorText: state.errorText,
+                        suffixIcon: const Icon(Icons.keyboard_arrow_down, color: AppColors.textMuted),
+                      ),
+                      child: state.value == null
+                          ? Text(hint ?? '', style: AppText.muted)
+                          : DefaultTextStyle.merge(style: AppText.body, child: _childOf(state.value) ?? const SizedBox()),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       );

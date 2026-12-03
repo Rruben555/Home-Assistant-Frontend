@@ -12,8 +12,7 @@ import '../../../../../cores/ui/unsaved_changes_guard.dart';
 import '../../../../../cores/utils/validators.dart';
 import '../../../../auth/auth.dart';
 
-/// Edit profil: hanya nama dan password yang dapat diubah. Email tampil saja.
-/// Bagian password opsional: kosongkan semuanya bila hanya ingin mengganti nama.
+/// Edit profil: nama dan password. Isian password dikosongkan bila hanya ingin mengganti nama.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.auth});
   final AuthController auth;
@@ -24,7 +23,6 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _email = TextEditingController();
   final _current = TextEditingController();
   final _new = TextEditingController();
   final _confirm = TextEditingController();
@@ -37,14 +35,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     final user = widget.auth.currentUser;
     _name.text = user?.name ?? '';
-    _email.text = user?.email ?? '';
     _initialName = _name.text;
   }
 
   @override
   void dispose() {
     _name.dispose();
-    _email.dispose();
     _current.dispose();
     _new.dispose();
     _confirm.dispose();
@@ -112,7 +108,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 AppCard(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     AppTextField(
                       label: 'Nama',
                       controller: _name,
@@ -120,24 +116,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       validator: (v) => Validators.text(v, 'Nama'),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    AppTextField(
-                      label: 'Alamat email',
-                      controller: _email,
-                      readOnly: true,
-                      helper: 'Email tidak dapat diubah.',
-                      suffixIcon: const Icon(Icons.lock_outline, size: 20),
-                    ),
-                  ]),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Ganti password (opsional)', style: AppText.h3),
-                    const SizedBox(height: AppSpacing.xs),
-                    const Text('Kosongkan bagian ini jika tidak ingin mengganti password.',
-                        style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
-                    const SizedBox(height: AppSpacing.md),
                     AppTextField(
                       label: 'Password saat ini',
                       controller: _current,

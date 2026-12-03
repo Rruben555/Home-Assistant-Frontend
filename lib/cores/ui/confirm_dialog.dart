@@ -99,6 +99,6 @@ Future<bool> showDiscardConfirm(BuildContext context) => showConfirmDialog(
       title: 'Keluar tanpa menyimpan?',
       message: 'Data yang kamu tulis tidak akan tersimpan.',
       confirmLabel: 'Keluar',
-      cancelLabel: 'Lanjut mengisi',
+      cancelLabel: 'Batal',
       destructive: true,
     );

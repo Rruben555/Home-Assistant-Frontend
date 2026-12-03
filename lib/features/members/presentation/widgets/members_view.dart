@@ -77,7 +77,7 @@ class _MembersViewState extends State<MembersView> {
               ? 'Kamu tidak akan lagi dapat mengelola chore dan anggota.'
               : 'Admin ini tidak akan lagi dapat mengelola chore dan anggota.',
       detail: m.name,
-      confirmLabel: toAdmin ? 'Jadikan admin' : 'Jadikan anggota',
+      confirmLabel: 'Konfirmasi',
     );
     if (!ok || !mounted) return;
     await runAction<void>(

@@ -7,7 +7,7 @@ class EmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.message,
+    this.message,
     this.actionLabel,
     this.onAction,
     this.iconColor = AppColors.primary,
@@ -15,7 +15,7 @@ class EmptyState extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String message;
+  final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Color iconColor;
@@ -30,8 +30,10 @@ class EmptyState extends StatelessWidget {
               Icon(icon, size: 56, color: iconColor),
               const SizedBox(height: AppSpacing.md),
               Text(title, style: AppText.h2, textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.sm),
-              Text(message, style: AppText.muted, textAlign: TextAlign.center),
+              if (message != null && message!.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(message!, style: AppText.muted, textAlign: TextAlign.center),
+              ],
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 ConstrainedBox(

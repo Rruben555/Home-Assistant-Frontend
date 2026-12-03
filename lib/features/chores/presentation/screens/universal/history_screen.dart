@@ -47,18 +47,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _build(List<Chore> all) {
     final allDone = all.where((c) => c.isCompleted).toList();
     if (allDone.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: const EmptyState(
-              icon: Icons.history,
-              title: 'Belum ada chore selesai',
-              message: 'Selesaikan sebuah chore untuk melihatnya di sini.',
+      return LayoutBuilder(
+        builder: (context, c) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: c.maxHeight,
+              child: const EmptyState(
+                icon: Icons.history,
+                title: 'Belum ada chore selesai',
+                message: 'Selesaikan sebuah chore untuk melihatnya di sini.',
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
     final done = allDone.where(_matches).toList()
