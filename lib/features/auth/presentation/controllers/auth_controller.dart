@@ -53,6 +53,21 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Dipanggil saat aplikasi dibuka: bila Firebase masih menyimpan login,
+  /// pulihkan sesi tanpa meminta masuk lagi. Mengembalikan true bila berhasil.
+  Future<bool> restoreSession() async {
+    final user = _repo.currentUser;
+    if (user == null) return false;
+    try {
+      await onSignedIn?.call(); // muat keluarga + anggota
+    } catch (_) {
+      return false; // mis. tanpa internet: jangan keluarkan akun, tampilkan splash biasa
+    }
+    _session.signIn(user.toSessionUser());
+    notifyListeners();
+    return true;
+  }
+
   Future<void> updateProfile({required String name, String? currentPassword, String? newPassword}) async {
     final user = await _repo.updateProfile(name: name, currentPassword: currentPassword, newPassword: newPassword);
     _session.updateUser(user.toSessionUser());
