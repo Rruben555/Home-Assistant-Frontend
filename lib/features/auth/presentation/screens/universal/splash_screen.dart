@@ -16,7 +16,7 @@ class SplashScreen extends StatelessWidget {
             const Center(child: AuthLogo()),
             const SizedBox(height: 28),
             const Text(
-              'Welcome',
+              'Selamat Datang',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AuthColors.text),
             ),

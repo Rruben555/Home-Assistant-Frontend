@@ -1,7 +1,7 @@
 /// Nama rute. Hanya konstanta tanpa import, jadi aman dipakai fitur mana pun
 /// untuk berpindah layar. Peta rute ke layar ada di app_router.dart.
 class AppRoutes {
-  static const splash = '/splash'; // layar pembuka: Welcome + tombol Masuk / Daftar
+  static const splash = '/'; // layar pembuka: Welcome + tombol Masuk / Daftar
   static const signIn = '/sign-in';
   static const register = '/register';
   static const family = '/family'; // layar pertama setelah masuk (daftar / pilih keluarga)

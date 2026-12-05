@@ -1,6 +1,6 @@
 /// Konfigurasi aplikasi yang bukan rahasia.
 class AppConfig {
-  static const appName = 'House Chore Manager';
+  static const appName = 'Home Assistant';
   /// Layar lebar (768 / 1280 px): konten dibatasi 560 px dan diletakkan di tengah.
   static const maxContentWidth = 560.0;
 }
