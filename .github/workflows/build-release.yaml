@@ -82,9 +82,13 @@ jobs:
         run: |
           echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
 
-      # Membuat APK release
+      # Membuat APK release dengan Chatbot API Key
       - name: Build Release APK
-        run: flutter build apk --release
+        env:
+          CHATBOT_API_KEY: ${{ secrets.CHATBOT_API_KEY }}
+        run: |
+          flutter build apk --release \
+            --dart-define=CHATBOT_API_KEY="$CHATBOT_API_KEY"
 
       # Membaca versi dari pubspec.yaml
       - name: Get Version
